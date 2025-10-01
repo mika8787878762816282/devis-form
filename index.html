@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demande de Devis</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; }
+    form { max-width: 400px; margin: auto; display: flex; flex-direction: column; }
+    input, button { margin: 0.5rem 0; padding: 0.5rem; font-size: 1rem; }
+    #confirmation { margin-top: 1rem; font-weight: bold; color: green; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Demande de Devis</h1>
+
+  <form id="devisForm">
+    <input type="text" name="client" placeholder="Nom du client" required>
+    <input type="number" name="montant" placeholder="Montant (€)" required>
+    <button type="submit">Demander un devis</button>
+  </form>
+
+  <div id="confirmation"></div>
+
+  <script>
+    const WEBHOOK_URL = 'https://n8n-render-8f5z.onrender.com/devis-facture';
+    const API_KEY = 'Devis2025!X9qR8#LpV3mZ';
+
+    document.getElementById('devisForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        client: e.target.client.value,
+        montant: parseFloat(e.target.montant.value)
+      };
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': API_KEY
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+        document.getElementById('confirmation').innerText =
+          `Votre demande a été envoyée ! Status : ${result.status}`;
+      } catch (error) {
+        document.getElementById('confirmation').innerText =
+          `Erreur lors de l'envoi : ${error}`;
+      }
+    });
+  </script>
+</body>
+</html>
